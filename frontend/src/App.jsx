@@ -2,7 +2,8 @@ import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { Container, CssBaseline, ThemeProvider, createTheme } from '@mui/material';
 import ListingsPage from "./pages/ListingsPage";
-import CreateListingPage from "../frontend/src/pages/CreateListingPage"; // <-- Add this import
+import CategoriesPage from "./pages/CategoriesPage";
+import Header from "./components/Header";
 import './App.css';
 
 function App() {
