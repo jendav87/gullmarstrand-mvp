@@ -1,37 +1,37 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
+import React from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { Container, CssBaseline, ThemeProvider, createTheme } from '@mui/material';
 import ListingsPage from "./pages/ListingsPage";
-import CreateListingPage from "../frontend/src/pages/CreateListingPage";
+import CreateListingPage from "../frontend/src/pages/CreateListingPage"; // <-- Add this import
 import './App.css';
 
 function App() {
+  const theme = createTheme({
+    palette: {
+      primary: {
+        main: '#1976d2',
+      },
+      secondary: {
+        main: '#dc004e',
+      }
+    }
+  });
+
   return (
-    <Router>
-      <div className="App">
-        <nav style={{ padding: '1rem', borderBottom: '1px solid #ccc', display:'flex', gap:'1rem' }}>
-          <Link to="/">Home</Link>
-          <Link to="/listings">Listings</Link>
-          <Link to="/listings/new">Create Listing</Link>
-        </nav>
-        <Routes>
-          <Route path="/" element={
-            <div>
-              <header className="App-header">
-                <img src="Octocat.png" className="App-logo" alt="logo" />
-                <p>
-                  Gullmarstrand MVP <span className="heart">♥️</span> React
-                </p>
-                <p className="small">
-                  Edit <code>src/App.jsx</code> and save to reload.
-                </p>
-              </header>
-            </div>
-          } />
-          <Route path="/listings" element={<ListingsPage />} />
-          <Route path="/listings/new" element={<CreateListingPage />} />
-        </Routes>
-      </div>
-    </Router>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <Router>
+        <Header />
+        <Container maxWidth="lg" sx={{ mt: 4 }}>
+          <Routes>
+            <Route path="/" element={<ListingsPage />} />
+            <Route path="/listings" element={<ListingsPage />} />
+            <Route path="/categories" element={<CategoriesPage />} />
+            <Route path="/categories/:slug" element={<CategoriesPage />} />
+          </Routes>
+        </Container>
+      </Router>
+    </ThemeProvider>
   );
 }
 

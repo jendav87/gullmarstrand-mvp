@@ -31,6 +31,12 @@ class Category(Base):
     sort_order = Column(Integer, default=0)
     icon = Column(String, nullable=True)
     
+    children = relationship("Category", 
+                          backref=relationship("Category", remote_side=[id]),
+                          cascade="all, delete-orphan")
+    sort_order = Column(Integer, default=0)
+    icon = Column(String, nullable=True)
+    
     parent = relationship('Category', remote_side=[id], back_populates='children')
     children = relationship('Category', back_populates='parent')
     listings = relationship('Listing', back_populates='category')

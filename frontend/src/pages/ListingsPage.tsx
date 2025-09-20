@@ -14,7 +14,7 @@ import {
   StepLabel,
   Paper,
 } from "@mui/material";
-import { getListings, Listing } from "../../frontend/src/api/listings";
+import { getListings, Listing } from "../api/listings";
 import ListingDetail from "../ListingDetail";
 import DeliverySelection from "../DeliverySelection";
 import ContactAddressForm from "../ContactAddressForm";

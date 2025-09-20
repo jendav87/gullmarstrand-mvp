@@ -10,7 +10,9 @@ from backend.auth import router as auth_router
 from backend.marketplace import router as marketplace_router
 from backend.categories import router as categories_router  # Add this line
 
-DATABASE_URL = "sqlite:///marketplace.db"
+import os
+
+DATABASE_URL = f"sqlite:///{os.path.abspath('marketplace.db')}"
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(bind=engine)
 
