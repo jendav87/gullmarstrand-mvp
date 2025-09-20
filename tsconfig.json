@@ -13,6 +13,6 @@
     "jsx": "react-jsx",
     "moduleResolution": "node"
   },
-  "include": ["src"],
+  "include": ["src", "frontend/src/components", "frontend/src/pages/CategoriesPage.tsx", "frontend/src/App.jsx", "frontend/src/index.jsx"],
   "exclude": ["node_modules"]
 }

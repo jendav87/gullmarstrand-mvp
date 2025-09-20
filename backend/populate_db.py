@@ -1,120 +1,119 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from models import Base, User, Category, Listing, ListingImage, ListingReport, Order
-from datetime import datetime
-
-engine = create_engine("sqlite:///marketplace.db")
-Session = sessionmaker(bind=engine)
-session = Session()
+from backend.models import Base, User, Category
+import os
 
 def main():
-    # Create example users
-    user1 = User(
-        email="alice@example.com",
-        password_hash="hashed_pw1",
-        email_verified=True,
-        name="Alice",
-        city="Gothenburg",
-        avatar_url="https://example.com/avatar1.png"
-    )
-    user2 = User(
-        email="bob@example.com",
-        password_hash="hashed_pw2",
-        email_verified=False,
-        name="Bob",
-        city="Stockholm",
-        avatar_url="https://example.com/avatar2.png"
-    )
-    session.add_all([user1, user2])
+    from backend.database import engine, SessionLocal
+    Base.metadata.create_all(engine)
+    session = SessionLocal()
+    
+    # Clear existing data
+    session.query(Category).delete()
+
+    # Create main categories with appropriate icons
+    categories = {
+        "electronics": Category(name="Electronics", slug="electronics", sort_order=1, icon="💻"),
+        "furniture": Category(name="Furniture", slug="furniture", sort_order=2, icon="🛋"),
+        "kitchen": Category(name="Kitchen & Dining", slug="kitchen-dining", sort_order=3, icon="🍽"),
+        "clothing": Category(name="Clothing", slug="clothing", sort_order=4, icon="👕"),
+        "fishing": Category(name="Fishing", slug="fishing", sort_order=5, icon="🎣"),
+        "sports": Category(name="Sports", slug="sports", sort_order=6, icon="⚽"),
+        "accessories": Category(name="Accessories", slug="accessories", sort_order=7, icon="🎒")
+    }
+
+    # Add main categories first
+    session.add_all(categories.values())
     session.commit()
 
-    # Create example categories
-    cat1 = Category(name="Electronics", slug="electronics", sort_order=1, icon="💻")
-    cat2 = Category(name="Furniture", slug="furniture", sort_order=2, icon="🛋️")
-    session.add_all([cat1, cat2])
-    session.commit()
+    # Define subcategories for each main category
+    subcategories = [
+        # Electronics
+        Category(name="Portable Chargers", slug="portable-chargers", sort_order=1, parent=categories["electronics"]),
+        Category(name="Phone Covers", slug="phone-covers", sort_order=2, parent=categories["electronics"]),
+        Category(name="Cameras", slug="cameras", sort_order=3, parent=categories["electronics"]),
+        Category(name="Telescopes", slug="telescopes", sort_order=4, parent=categories["electronics"]),
+        Category(name="Smart Watches", slug="smart-watches", sort_order=5, parent=categories["electronics"]),
+        Category(name="GPS Trackers", slug="gps-trackers", sort_order=6, parent=categories["electronics"]),
+        Category(name="Speakers", slug="speakers", sort_order=7, parent=categories["electronics"]),
+        Category(name="Vacuums", slug="vacuums", sort_order=8, parent=categories["electronics"]),
+        Category(name="Flash Lights", slug="flash-lights", sort_order=9, parent=categories["electronics"]),
+        Category(name="Radios", slug="radios", sort_order=10, parent=categories["electronics"]),
+        Category(name="Portable Fridge", slug="portable-fridge", sort_order=11, parent=categories["electronics"]),
 
-    # Create example listings
-    listing1 = Listing(
-        user_id=user1.id,
-        title="iPhone 13 Pro",
-        description="A barely used iPhone 13 Pro, 128GB, graphite.",
-        price_sek=9000,
-        condition="like_new",
-        category_id=cat1.id,
-        city="Gothenburg",
-        latitude=57.7089,
-        longitude=11.9746,
-        status="published",
-        slug="iphone-13-pro",
-        canonical_url="https://example.com/listings/iphone-13-pro",
-        published_at=datetime.utcnow()
-    )
-    listing2 = Listing(
-        user_id=user2.id,
-        title="Sofa, 3-seater",
-        description="Comfortable 3-seater sofa, blue fabric.",
-        price_sek=1500,
-        condition="good",
-        category_id=cat2.id,
-        city="Stockholm",
-        latitude=59.3293,
-        longitude=18.0686,
-        status="published",
-        slug="sofa-3-seater",
-        canonical_url="https://example.com/listings/sofa-3-seater",
-        published_at=datetime.utcnow()
-    )
-    session.add_all([listing1, listing2])
-    session.commit()
+        # Furniture
+        Category(name="Couch", slug="couch", sort_order=1, parent=categories["furniture"]),
+        Category(name="Chairs", slug="chairs", sort_order=2, parent=categories["furniture"]),
+        Category(name="Tables", slug="tables", sort_order=3, parent=categories["furniture"]),
+        Category(name="Hammocks", slug="hammocks", sort_order=4, parent=categories["furniture"]),
+        Category(name="Tent", slug="tent", sort_order=5, parent=categories["furniture"]),
+        Category(name="Sleeping Bags", slug="sleeping-bags", sort_order=6, parent=categories["furniture"]),
+        Category(name="Sleeping Mats", slug="sleeping-mats", sort_order=7, parent=categories["furniture"]),
+        Category(name="Mosquito Net", slug="mosquito-net", sort_order=8, parent=categories["furniture"]),
+        Category(name="Portable Shelf Wreck", slug="portable-shelf-wreck", sort_order=9, parent=categories["furniture"]),
+        Category(name="Storage Cabinets", slug="storage-cabinets", sort_order=10, parent=categories["furniture"]),
 
-    # Add images to listings
-    img1 = ListingImage(
-        listing_id=listing1.id,
-        url_full="https://example.com/images/iphone-full.jpg",
-        url_card="https://example.com/images/iphone-card.jpg",
-        url_thumb="https://example.com/images/iphone-thumb.jpg",
-        blurhash="LKO2?U%2Tw=w]~RBVZRi};RPxuwH",
-        sort_order=1
-    )
-    img2 = ListingImage(
-        listing_id=listing2.id,
-        url_full="https://example.com/images/sofa-full.jpg",
-        url_card="https://example.com/images/sofa-card.jpg",
-        url_thumb="https://example.com/images/sofa-thumb.jpg",
-        blurhash="L5H2EC=PM+yV0g-mq.wG9c010J}I",
-        sort_order=1
-    )
-    session.add_all([img1, img2])
-    session.commit()
+        # Kitchen & Dining
+        Category(name="Cutlery", slug="cutlery", sort_order=1, parent=categories["kitchen"]),
+        Category(name="Plates", slug="plates", sort_order=2, parent=categories["kitchen"]),
+        Category(name="Knives", slug="knives", sort_order=3, parent=categories["kitchen"]),
+        Category(name="Storm Kitchen", slug="storm-kitchen", sort_order=4, parent=categories["kitchen"]),
+        Category(name="Cooking Pots", slug="cooking-pots", sort_order=5, parent=categories["kitchen"]),
+        Category(name="Camping Stove", slug="camping-stove", sort_order=6, parent=categories["kitchen"]),
+        Category(name="Cups", slug="cups", sort_order=7, parent=categories["kitchen"]),
+        Category(name="Thermos", slug="thermos", sort_order=8, parent=categories["kitchen"]),
+        Category(name="Coolers", slug="coolers", sort_order=9, parent=categories["kitchen"]),
 
-    # Add a report
-    report1 = ListingReport(
-        listing_id=listing2.id,
-        reporter_id=user1.id,
-        reason_code="prohibited",
-        note="This listing violates the rules.",
-    )
-    session.add(report1)
-    session.commit()
+        # Clothing
+        Category(name="Shirts", slug="shirts", sort_order=1, parent=categories["clothing"]),
+        Category(name="Pants", slug="pants", sort_order=2, parent=categories["clothing"]),
+        Category(name="Sweaters", slug="sweaters", sort_order=3, parent=categories["clothing"]),
+        Category(name="Shoes & Boots", slug="shoes-boots", sort_order=4, parent=categories["clothing"]),
+        Category(name="Thermal Underwear", slug="thermal-underwear", sort_order=5, parent=categories["clothing"]),
+        Category(name="Wools", slug="wools", sort_order=6, parent=categories["clothing"]),
+        Category(name="Bathing", slug="bathing", sort_order=7, parent=categories["clothing"]),
+        Category(name="Athletes", slug="athletes", sort_order=8, parent=categories["clothing"]),
+        Category(name="T-shirts", slug="t-shirts", sort_order=9, parent=categories["clothing"]),
+        Category(name="Socks", slug="socks", sort_order=10, parent=categories["clothing"]),
+        Category(name="Beanies", slug="beanies", sort_order=11, parent=categories["clothing"]),
+        Category(name="Hoodies", slug="hoodies", sort_order=12, parent=categories["clothing"]),
+        Category(name="Sun Glasses", slug="sun-glasses", sort_order=13, parent=categories["clothing"]),
+        Category(name="Gloves", slug="gloves", sort_order=14, parent=categories["clothing"]),
+        Category(name="Goggles", slug="goggles", sort_order=15, parent=categories["clothing"]),
 
-    # Add an order
-    order1 = Order(
-        buyer_id=user2.id,
-        seller_id=user1.id,
-        listing_id=listing1.id,
-        amount_sek=9000,
-        delivery_type="pickup",
-        delivery_address_line1="Main Street 1",
-        delivery_address_postal="41101",
-        delivery_address_city="Gothenburg",
-        delivery_address_country="Sweden",
-        status="created"
-    )
-    session.add(order1)
-    session.commit()
+        # Fishing
+        Category(name="Fishing Spawn", slug="fishing-spawn", sort_order=1, parent=categories["fishing"]),
+        Category(name="Hooks", slug="hooks", sort_order=2, parent=categories["fishing"]),
+        Category(name="Baits", slug="baits", sort_order=3, parent=categories["fishing"]),
+        Category(name="Fishing Rods", slug="fishing-rods", sort_order=4, parent=categories["fishing"]),
+        Category(name="Accessories", slug="fishing-accessories", sort_order=5, parent=categories["fishing"]),
 
-    print("Database populated with example data.")
+        # Sports
+        Category(name="Hiking", slug="hiking", sort_order=1, parent=categories["sports"]),
+        Category(name="Skiing", slug="skiing", sort_order=2, parent=categories["sports"]),
+        Category(name="Climbing", slug="climbing", sort_order=3, parent=categories["sports"]),
+        Category(name="Scuba Diving", slug="scuba-diving", sort_order=4, parent=categories["sports"]),
+        Category(name="Golf", slug="golf", sort_order=5, parent=categories["sports"]),
+        Category(name="Pedal", slug="pedal", sort_order=6, parent=categories["sports"]),
+        Category(name="Rafting", slug="rafting", sort_order=7, parent=categories["sports"]),
+        Category(name="Swimming", slug="swimming", sort_order=8, parent=categories["sports"]),
+        Category(name="Sailing", slug="sailing", sort_order=9, parent=categories["sports"]),
+        Category(name="Canooing", slug="canooing", sort_order=10, parent=categories["sports"]),
+        Category(name="Surfing", slug="surfing", sort_order=11, parent=categories["sports"]),
+        Category(name="Biking", slug="biking", sort_order=12, parent=categories["sports"]),
+        Category(name="Hunting", slug="hunting", sort_order=13, parent=categories["sports"]),
+
+        # Accessories
+        Category(name="Firestarter", slug="firestarter", sort_order=1, parent=categories["accessories"]),
+        Category(name="First Aid", slug="first-aid", sort_order=2, parent=categories["accessories"]),
+        Category(name="Hiking Stick", slug="hiking-stick", sort_order=3, parent=categories["accessories"]),
+        Category(name="Umbrellas", slug="umbrellas", sort_order=4, parent=categories["accessories"]),
+        Category(name="Food", slug="food", sort_order=5, parent=categories["accessories"])
+    ]
+
+    session.add_all(subcategories)
+    session.commit()
+    print("Database populated with categories and subcategories.")
 
 if __name__ == "__main__":
     main()

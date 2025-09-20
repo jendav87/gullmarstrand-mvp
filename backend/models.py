@@ -26,12 +26,19 @@ class Category(Base):
     __tablename__ = 'categories'
     id = Column(Integer, primary_key=True, autoincrement=True)
     parent_id = Column(Integer, ForeignKey('categories.id'), nullable=True)
-    name = Column(String)
-    slug = Column(String)
-    sort_order = Column(Integer)
-    icon = Column(String)
+    name = Column(String, nullable=False)
+    slug = Column(String, unique=True, nullable=False, index=True)
+    sort_order = Column(Integer, default=0)
+    icon = Column(String, nullable=True)
     
-    parent = relationship('Category', remote_side=[id], backref='children')
+    children = relationship("Category", 
+                          backref=relationship("Category", remote_side=[id]),
+                          cascade="all, delete-orphan")
+    sort_order = Column(Integer, default=0)
+    icon = Column(String, nullable=True)
+    
+    parent = relationship('Category', remote_side=[id], back_populates='children')
+    children = relationship('Category', back_populates='parent')
     listings = relationship('Listing', back_populates='category')
 
 class Listing(Base):
