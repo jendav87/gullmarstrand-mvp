@@ -13,6 +13,7 @@ class Category(Base):
     parent_id = Column(Integer, ForeignKey("categories.id"), nullable=True)
     
     # Relationships
-    children = relationship("Category", 
-                          backref=relationship("Category", remote_side=[id]),
-                          cascade="all, delete-orphan")
+    children = relationship("Category",
+                          backref=relationship("Category", remote_side=[id], name="parent"),
+                          lazy="joined",
+                          join_depth=2)

@@ -7,6 +7,9 @@ def main():
     from backend.database import engine, SessionLocal
     Base.metadata.create_all(engine)
     session = SessionLocal()
+    
+    # Clear existing data
+    session.query(Category).delete()
 
     # Create main categories with appropriate icons
     categories = {

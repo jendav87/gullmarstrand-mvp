@@ -21,19 +21,31 @@ const CategoriesPage: React.FC = () => {
   const { slug } = useParams();
 
   useEffect(() => {
+    let isMounted = true;
+
     const fetchCategories = async () => {
       try {
         setLoading(true);
         const data = await getCategories();
-        setCategories(data);
+        if (isMounted) {
+          setCategories(data);
+        }
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'An error occurred');
+        if (isMounted) {
+          setError(err instanceof Error ? err.message : 'An error occurred');
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchCategories();
+
+    return () => {
+      isMounted = false;
+    };
   }, [slug]);
 
   if (loading) {
